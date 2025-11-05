@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Etmamachoch Hotel - Tepi</title>
+    <!-- Bootstrap CSS CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f8f9fa;
+        }
+        .hero {
+            background-image: url('https://images.pexels.com/photos/258154/pexels-photo-258154.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            text-align: center;
+            padding: 150px 0;
+        }
+        .room-card img, .menu-card img {
+            height: 200px;
+            object-fit: cover;
+            transition: transform 0.3s;
+        }
+        .menu-card img:hover {
+            transform: scale(1.05);
+        }
+        .about-section, .menu-section, .booking-section {
+            background-color: #efede9;
+            padding: 60px 0;
+        }
+        .contact-section {
+            padding: 60px 0;
+        }
+        footer {
+            background-color: #343a40;
+            color: white;
+            padding: 20px 0;
+            text-align: center;
+        }
+        .currency {
+            font-weight: bold;
+            color: #28a745;
+        }
+        .badge-cart {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            z-index: 1000;
+            background-color: #dc3545;
+            color: white;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+        .location-badge {
+            background-color: #0d6efd;
+            color: white;
+            font-size: 0.9rem;
+            padding: 8px 15px;
+            border-radius: 50px;
+            display: inline-block;
+            margin-top: 10px;
+        }
+        #map {
+            height: 300px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .booking-form {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .room-type-card {
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+        .room-type-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        .room-type-card.selected {
+            border-color: #0d6efd;
+            background-color: #f8f9ff;
+        }
+        .price-display {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #28a745;
+        }
+        .payment-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-top: 20px;
+        }
+        .payment-methods {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .payment-method {
+            flex: 1;
+            min-width: 120px;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+        .payment-method:hover, .payment-method.selected {
+            border-color: #0d6efd;
+        }
+        .card-element {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            margin-top: 10px;
+        }
+        #card-errors {
+            color: #fa755a;
+            margin-top: 10px;
+        }
+        marquee{
+            color: #04fd3e;
+            font-size: 45px;
+            font-weight: bold;
+            font-family: 'Times New Roman', Times, serif;
+            text-shadow: #f10a21;
+              font-weight: bold;
+            /* color: #f54b02 !important; */
+            font-size: 5.5rem;
+            text-shadow: 2px 2px 4px #aaa;
+        }
+       .navbar-brand{
+color: white;
+font-size: 1.5rem;
+font-weight: bold;
+   text-shadow: #f10a21; 
+      text-shadow: 2px 2px 4px #2ee50a;
+       }
+       .photo:hover{
+         transform: scale(1.2);
+       }
+       .card menu-card:hover{
+          transform: scale(1.2);
+       }
+    </style>
+</head>
+<body>
+
+    <!-- Cart Badge (Floating) -->
+    <div class="badge-cart" id="cart-badge">
+        <i class="fas fa-shopping-cart"></i>
+        <span id="cart-count">0</span>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">Etmamachoch Hotel</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto" id="kefta">
+                    <li class="nav-item"><a class="nav-link active" href="#home">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#rooms">Rooms</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#booking">Book Room</a></li>
+                    <li class="nav-item"><a class="nav-link" href="order.html">Order Food</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <marquee behavior="movable" direction="">Welcome to our light of green valley hotel </marquee>
+        <div class="container">
+            <h1>Welcome to Etmamachoch Hotel</h1>
+            <p class="lead">Your gateway to comfort and adventure in the heart of Southwest Ethiopia.</p>
+            <div class="location-badge">
+                <i class="fas fa-map-marker-alt"></i> In front of Tepi Airport, Tepi Town
+            </div>
+            <div class="mt-4">
+                <a href="#booking" class="btn btn-primary btn-lg me-3">Book Room Now</a>
+                <a href="menu.html" class="btn btn-warning btn-lg">Order Food</a>
+            </div>
+        </div>
+    </section>
+    <!-- Room Booking Section -->
+    <section id="booking" class="booking-section">
+        <div class="container">
+            <h2 class="text-center mb-4">Your Room</h2>
+            <div class="row justify-content-center">
+                <div class="col-lg-10">
+                    <div class="booking-form">
+                        <form id="bookingForm">
+                            <div class="row">
+                                <!-- Room Type Selection -->
+                                <div class="col-12 mb-4">
+                                    <label class="form-label fw-bold">Select Room Type</label>
+                                    <div class="row g-3">
+                                        <div class="col-md-4">
+                                            <div class="card room-type-card" data-type="Standard" data-price="1200">
+                                                <img src="https://images.pexels.com/photos/271619/pexels-photo-271619.jpeg" class="card-img-top" alt="Standard">
+                                                <div class="card-body text-center">
+                                                    <h6>Standard Room</h6>
+                                                    <p class="price-display mb-0">ETB 1,200</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="card room-type-card" data-type="Deluxe" data-price="2100">
+                                                <img src="https://images.pexels.com/photos/271624/pexels-photo-271624.jpeg" class="card-img-top" alt="Deluxe">
+                                                <div class="card-body text-center">
+                                                    <h6>Deluxe Room</h6>
+                                                    <p class="price-display mb-0">ETB 2,100</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="card room-type-card" data-type="Suite" data-price="3800">
+                                                <img src="https://images.pexels.com/photos/1743227/pexels-photo-1743227.jpeg" class="card-img-top" alt="Suite" >
+                                                <div class="card-body text-center">
+                                                    <h6>Suite</h6>
+                                                    <p class="price-display mb-0">ETB 3,800</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Guest Info -->
+                                <div class="col-md-6 mb-3">
+                                    <label for="fullName" class="form-label">Full Name</label>
+                                    <input type="text" class="form-control" id="fullName" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="email" class="form-label">Email</label>
+                                    <input type="email" class="form-control" id="email" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="phone" class="form-label">Phone Number</label>
+                                    <input type="tel" class="form-control" id="phone" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="guests" class="form-label">Number of Guests</label>
+                                    <select class="form-select" id="guests" required>
+                                        <option value="">Select</option>
+                                        <option value="1">1 Guest</option>
+                                        <option value="2">2 Guests</option>
+                                        <option value="3">3 Guests</option>
+                                        <option value="4">4 Guests</option>
+                                    </select>
+                                </div>
+
+                                <!-- Dates -->
+                                <div class="col-md-6 mb-3">
+                                    <label for="checkIn" class="form-label">Check-in Date</label>
+                                    <input type="date" class="form-control" id="checkIn" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="checkOut" class="form-label">Check-out Date</label>
+                                    <input type="date" class="form-control" id="checkOut" required>
+                                </div>
+
+                                <!-- Special Requests -->
+                                <div class="col-12 mb-3">
+                                    <label for="requests" class="form-label">Special Requests (Optional)</label>
+                                    <textarea class="form-control" id="requests" rows="3" placeholder="e.g., Extra bed, airport pickup, dietary needs..."></textarea>
+                                </div>
+
+                                <!-- Total & Submit -->
+                                <div class="col-12">
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <div>
+                                            <strong>Total Amount:</strong>
+                                            <span id="totalAmount" class="price-display">ETB 0</span>
+                                            <small class="text-muted d-block">Per night × <span id="nights">0</span> nights</small>
+                                        </div>
+                                        <button type="button" id="proceedToPayment" class="btn btn-success btn-lg" disabled>Proceed to Payment</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                        <div id="bookingMessage" class="mt-3"></div>
+
+                        <!-- Payment Section (Hidden Initially) -->
+                        <div id="paymentSection" class="payment-section" style="display: none;">
+                            <h5><i class="fas fa-credit-card text-primary"></i> Secure Payment</h5>
+                            <p class="text-muted">Choose your payment method. All transactions are secure.</p>
+                            <div class="payment-methods">
+                                <div class="payment-method selected" data-method="card">
+                                    <i class="fas fa-credit-card fa-2x mb-2"></i>
+                                    <div>Credit/Debit Card</div>
+                                </div>
+                                <div class="payment-method" data-method="telebirr">
+                                    <i class="fas fa-mobile-alt fa-2x mb-2"></i>
+                                    <div>TeleBirr</div>
+                                </div>
+                                <div class="payment-method" data-method="paypal">
+                                    <i class="fab fa-paypal fa-2x mb-2"></i>
+                                    <div>PayPal</div>
+                                </div>
+                            </div>
+                            <div id="cardPayment" class="card-element">
+                                <div id="card-element">
+                                    <!-- Stripe Elements will create form elements here -->
+                                </div>
+                                <div id="card-errors" role="alert"></div>
+                                <button id="submitPayment" class="btn btn-primary mt-3">Pay Now</button>
+                            </div>
+                            <div id="telebirrPayment" style="display: none;">
+                                <p>Redirecting to TeleBirr...</p>
+                                <button id="telebirrBtn" class="btn btn-success">Pay with TeleBirr</button>
+                            </div>
+                            <div id="paypalPayment" style="display: none;">
+                                <p>Redirecting to PayPal...</p>
+                                <button id="paypalBtn" class="btn btn-warning">Pay with PayPal</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Order Food Section -->
+    <section id="menu" class="menu-section">
+        <div class="container">
+            <h2 class="text-center mb-4">Order Food</h2>
+            <p class="text-center mb-5">Enjoy our chef's special dishes delivered to your room or table.</p>
+            <div class="row">
+                <!-- 20 Food Items -->
+                <div  class="col-md-4 col-lg-3 mb-4" style=" transform: scale(1.1);">
+                    <div class="card menu-card">
+                        <img src="https://images.pexels.com/photos/1639556/pexels-photo-1639556.jpeg" class="card-img-top" alt="Grilled Salmon">
+                        <div class="card-body">
+                            <h6 class="card-title">Grilled Salmon</h6>
+                            <p class="card-text small">Fresh salmon with herbs & lemon.</p>
+                            <p class="currency">ETB 1,250</p>
+                            <button class="btn btn-success btn-sm add-to-cart" data-name="Grilled Salmon" data-price="1250">Add</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 col-lg-3 mb-4">
+                    <div class="card menu-card">
+                        <img src="https://images.pexels.com/photos/958545/pexels-photo-958545.jpeg" class="card-img-top" alt="Pasta Carbonara">
+                        <div class="card-body">
+                            <h6 class="card-title">Pasta Carbonara</h6>
+                            <p class="card-text small">Creamy bacon & parmesan pasta.</p>
+                            <p class="currency">ETB 950</p>
+                            <button class="btn btn-success btn-sm add-to-cart" data-name="Pasta Carbonara" data-price="950">Add</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 col-lg-3 mb-4">
+                    <div class="card menu-card">
+                        <img src="https://images.pexels.com/photos/376464/pexels-photo-376464.jpeg" class="card-img-top" alt="Chocolate Lava Cake">
+                        <div class="card-body">
+                            <h6 class="card-title">Chocolate Lava Cake</h6>
+                            <p class="card-text small">Molten center with ice cream.</p>
+                            <p class="currency">ETB 480</p>
+                            <button class="btn btn-success btn-sm add-to-cart" data-name="Chocolate Lava Cake" data-price="480">Add</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 col-lg-3 mb-4">
+                    <div class="card menu-card">
+                        <img src="https://images.pexels.com/photos/70497/pexels-photo-70497.jpeg" class="card-img-top" alt="Burger">
+                        <div class="card-body">
+                            <h6 class="card-title">Classic Burger</h6>
+                            <p class="card-text small">Juicy beef, cheese, fries.</p>
+                            <p class="currency">ETB 780</p>
+                            <button class="btn btn-success btn-sm add-to-cart" data-name="Classic Burger" data-price="780">Add</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 col-lg-3 mb-4">
+                    <div class="card menu-card">
+                        <img src="https://images.pexels.com/photos/315755/pexels-photo-315755.jpeg" class="card-img-top" alt="Pizza">
+                        <div class="card-body">
+                            <h6 class="card-title">Margherita Pizza</h6>
+                            <p class="card-text small">Fresh mozzarella & basil.</p>
+                            <p class="currency">ETB 1,050</p>
+                            <button class="btn btn-success btn-sm add-to-cart" data-name="Margherita Pizza" data-price="1050">Add</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 col-lg-3 mb-4">
+                    <div class="card menu-card">
+                        <img src="https://images.pexels.com/photos/1279330/pexels-photo-1279330.jpeg" class="card-img-top" alt="Sushi">
+                        <div class="card-body">
+                            <h6 class="card-title">Sushi Platter</h6>
+                            <p class="card-text small">Assorted fresh sushi rolls.</p>
+                            <p class="currency">ETB 1,800</p>
+                            <button class="btn btn-success btn-sm add-to-cart" data-name="Sushi Platter" data-price="1800">Add</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 col-lg-3 mb-4">
+                    <div class="card menu-card">
+                        <img src="https://images.pexels.com/photos/2641886/pexels-photo-2641886.jpeg" class="card-img-top" alt="Tacos">
+                        <div class="card-body">
+                            <h6 class="card-title">Beef Tacos</h6>
+                            <p class="card-text small">Spicy beef, salsa, guacamole.</p>
+                            <p class="currency">ETB 720</p>
+                            <button class="btn btn-success btn-sm add-to-cart" data-name="Beef Tacos" data-price="720">Add</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 col-lg-3 mb-4">
+                    <div class="card menu-card">
+                        <img src="https://images.pexels.com/photos/2097090/pexels-photo-2097090.jpeg" class="card-img-top" alt="Pancakes">
+                        <div class="card-body">
+                            <h6 class="card-title">Fluffy Pancakes</h6>
+                            <p class="card-text small">With maple syrup & berries.</p>
+                            <p class="currency">ETB 520</p>
+                            <button class="btn btn-success btn-sm add-to-cart" data-name="Fluffy Pancakes" data-price="520">Add</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 col-lg-3 mb-4">
+                    <div class="card menu-card">
+                        <img src="https://images.pexels.com/photos/2313686/pexels-photo-2313686.jpeg" class="card-img-top" alt="Caesar Salad">
+                        <div class="card-body">
+                            <h6 class="card-title">Caesar Salad</h6>
+                            <p class="card-text small">Crisp romaine, croutons, dressing.</p>
+                            <p class="currency">ETB 480</p>
+                            <button class="btn btn-success btn-sm add-to-cart" data-name="Caesar Salad" data-price="480">Add</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 col-lg-3 mb-4">
+                    <div class="card menu-card">
+                        <img src="https://images.pexels.com/photos/699953/pexels-photo-699953.jpeg" class="card-img-top" alt="Steak">
+                        <div class="card-body">
+                            <h6 class="card-title">Grilled Steak</h6>
+                            <p class="card-text small">Medium rare with mashed potatoes.</p>
+                            <p class="currency">ETB 2,100</p>
+                            <button class="btn btn-success btn-sm add-to-cart" data-name="Grilled Steak" data-price="2100">Add</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 col-lg-3 mb-4">
+                    <div class="card menu-card">
+                        <img src="https://images.pexels.com/photos/2282532/pexels-photo-2282532.jpeg" class="card-img-top" alt="Ramen">
+                        <div class="card-body">
+                            <h6 class="card-title">Spicy Ramen</h6>
+                            <p class="card-text small">Rich broth, noodles, egg.</p>
+                            <p class="currency">ETB 680</p>
+                            <button class="btn btn-success btn-sm add-to-cart" data-name="Spicy Ramen" data-price="680">Add</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 col-lg-3 mb-4">
+                    <div class="card menu-card">
+                        <img src="https://images.pexels.com/photos/262959/pexels-photo-262959.jpeg" class="card-img-top" alt="Tiramisu">
+                        <div class="card-body">
+                            <h6 class="card-title">Tiramisu</h6>
+                            <p class="card-text small">Coffee-soaked ladyfingers.</p>
+                            <p class="currency">ETB 520</p>
+                            <button class="btn btn-success btn-sm add-to-cart" data-name="Tiramisu" data-price="520">Add</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 col-lg-3 mb-4">
+                    <div class="card menu-card">
+                        <img src="https://images.pexels.com/photos/1633578/pexels-photo-1633578.jpeg" class="card-img-top" alt="Fried Chicken">
+                        <div class="card-body">
+                            <h6 class="card-title">Fried Chicken</h6>
+                            <p class="card-text small">Crispy with coleslaw.</p>
+                            <p class="currency">ETB 890</p>
+                            <button class="btn btn-success btn-sm add-to-cart" data-name="Fried Chicken" data-price="890">Add</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 col-lg-3 mb-4">
+                    <div class="card menu-card">
+                        <img src="https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg" class="card-img-top" alt="Avocado Toast">
+                        <div class="card-body">
+                            <h6 class="card-title">Avocado Toast</h6>
+                            <p class="card-text small">With poached egg.</p>
+                            <p class="currency">ETB 420</p>
+                            <button class="btn btn-success btn-sm add-to-cart" data-name="Avocado Toast" data-price="420">Add</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 col-lg-3 mb-4">
+                    <div class="card menu-card">
+                        <img src="https://images.pexels.com/photos/2280545/pexels-photo-2280545.jpeg" class="card-img-top" alt="Pad Thai">
+                        <div class="card-body">
+                            <h6 class="card-title">Pad Thai</h6>
+                            <p class="card-text small">Stir-fried noodles & shrimp.</p>
+                            <p class="currency">ETB 850</p>
+                            <button class="btn btn-success btn-sm add-to-cart" data-name="Pad Thai" data-price="850">Add</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 col-lg-3 mb-4">
+                    <div class="card menu-card">
+                        <img src="https://images.pexels.com/photos/675951/pexels-photo-675951.jpeg" class="card-img-top" alt="Fish & Chips">
+                        <div class="card-body">
+                            <h6 class="card-title">Fish & Chips</h6>
+                            <p class="card-text small">Crispy cod with tartar sauce.</p>
+                            <p class="currency">ETB 980</p>
+                            <button class="btn btn-success btn-sm add-to-cart" data-name="Fish & Chips" data-price="980">Add</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 col-lg-3 mb-4">
+                    <div class="card menu-card">
+                        <img src="https://images.pexels.com/photos/2641883/pexels-photo-2641883.jpeg" class="card-img-top" alt="Falafel Wrap">
+                        <div class="card-body">
+                            <h6 class="card-title">Falafel Wrap</h6>
+                            <p class="card-text small">With hummus & veggies.</p>
+                            <p class="currency">ETB 580</p>
+                            <button class="btn btn-success btn-sm add-to-cart" data-name="Falafel Wrap" data-price="580">Add</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 col-lg-3 mb-4">
+                    <div class="card menu-card">
+                        <img src="https://images.pexels.com/photos/3026808/pexels-photo-3026808.jpeg" class="card-img-top" alt="Cheesecake">
+                        <div class="card-body">
+                            <h6 class="card-title">New York Cheesecake</h6>
+                            <p class="card-text small">With berry compote.</p>
+                            <p class="currency">ETB 620</p>
+                            <button class="btn btn-success btn-sm add-to-cart" data-name="New York Cheesecake" data-price="620">Add</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 col-lg-3 mb-4">
+                    <div class="card menu-card">
+                        <img src="https://images.pexels.com/photos/1126359/pexels-photo-1126359.jpeg" class="card-img-top" alt="Smoothie Bowl">
+                        <div class="card-body">
+                            <h6 class="card-title">Acai Smoothie Bowl</h6>
+                            <p class="card-text small">With granola & fruits.</p>
+                            <p class="currency">ETB 540</p>
+                            <button class="btn btn-success btn-sm add-to-cart" data-name="Acai Smoothie Bowl" data-price="540">Add</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 col-lg-3 mb-4">
+                    <div class="card menu-card">
+                        <img src="https://images.pexels.com/photos/439302/pexels-photo-439302.jpeg" class="card-img-top" alt="Coffee">
+                        <div class="card-body">
+                            <h6 class="card-title">Ethiopian Coffee</h6>
+                            <p class="card-text small">Traditional buna ceremony.</p>
+                            <p class="currency">ETB 180</p>
+                            <button class="btn btn-success btn-sm add-to-cart" data-name="Ethiopian Coffee" data-price="180">Add</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cart Summary -->
+            <div class="mt-5 p-4 bg-white rounded shadow">
+                <h4>Your Order <span id="cart-count-header" class="badge bg-secondary">0</span></h4>
+                <ul id="cart-items" class="list-group mb-3"></ul>
+                <div class="d-flex justify-content-between align-items-center">
+                    <strong>Total: <span id="cart-total" class="currency">ETB 0</span></strong>
+                    <button id="checkout-btn" class="btn btn-primary" disabled>Checkout</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="about-section">
+        <div class="container">
+            <h2 class="text-center mb-4">About Us</h2>
+            <p class="text-center">
+                <strong>Etmamachoch Hotel</strong> is proudly located <strong>in front of Tepi Airport, Tepi Town, Southwest Ethiopia</strong>. 
+                We offer world-class hospitality with modern amenities, exceptional service, and authentic local & international cuisine. 
+                Perfect for travelers, business guests, and explorers of the beautiful Sheka and Bench Maji zones.
+            </p>
+            <div class="text-center">
+               <div class="photo">
+                 <img src="https://images.pexels.com/photos/237371/pexels-photo-237371.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1" alt="Hotel Exterior" class="img-fluid rounded" style="max-height: 400px; " >
+               </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="contact-section">
+        <div class="container">
+            <h2 class="text-center mb-4">Contact Us</h2>
+            <div class="row">
+                <div class="col-md-6">
+                    <form id="contactForm">
+                        <div class="mb-3">
+                            <label for="name" class="form-label">Name</label>
+                            <input type="text" class="form-control" id="name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="cemail" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="cemail" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="message" class="form-label">Message</label>
+                            <textarea class="form-control" id="message" rows="3" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Send Message</button>
+                    </form>
+                    <div id="formMessage" class="mt-3"></div>
+                </div>
+                <div class="col-md-6">
+                    <div class="bg-light p-4 rounded mb-3">
+                        <h5><i class="fas fa-map-marker-alt text-primary"></i> Location</h5>
+                        <p class="mb-1"><strong>Etmamachoch Hotel</strong></p>
+                        <p class="mb-0">In front of Tepi Airport<br>Tepi Town, Southwest Ethiopia</p>
+                        <hr>
+                        <p><i class="fas fa-phone text-primary"></i> +251 948 841228</p>
+                        <p><i class="fas fa-envelope text-primary"></i> kefta@etmamachochhotel.com</p>
+                    </div>
+                    <!-- Google Maps Embed -->
+                    <div>
+                        <h6 class="mb-3"><i class="fas fa-map text-primary"></i> Find Us on Map</h6>
+                        <iframe 
+                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3986.482488775!2d35.383!3d7.117!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zN8KwMDcnMC4yIk4gMzXCsDIyJzQ3LjIiRQ!5e0!3m2!1sen!2sus!4v1720000000000!5m2!1sen!2sus" 
+                            width="100%" 
+                            height="300" 
+                            style="border:0; border-radius: 8px;" 
+                            allowfullscreen="" 
+                            loading="lazy" 
+                            referrerpolicy="no-referrer-when-downgrade">
+                        </iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p>
+            © 2025 Etmamachoch Hotel. All rights reserved.<br>
+            <i class="fas fa-map-marker-alt"></i> In front of Tepi Airport, Tepi Town, Southwest Ethiopia
+        </p>
+    </footer>
+
+    Stripe JS
+    <script src="https://js.stripe.com/v3/"></script>
+    <!-- PayPal JS -->
+    <script src="https://www.paypal.com/sdk/js?client-id=TEST_CLIENT_ID&currency=ETB"></script>
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Stripe Setup (Replace with your publishable key)
+        const stripe = Stripe('pk_test_51ABC123...'); // Test key - replace with real
+        const elements = stripe.elements();
+        const cardElement = elements.create('card');
+        cardElement.mount('#card-element');
+
+        // Contact Form
+        document.getElementById('contactForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('name').value.trim();
+            const email = document.getElementById('cemail').value.trim();
+            const message = document.getElementById('message').value.trim();
+
+            if (name && email && message) {
+                document.getElementById('formMessage').innerHTML = '<div class="alert alert-success">Thank you! Your message has been sent.</div>';
+                this.reset();
+            } else {
+                document.getElementById('formMessage').innerHTML = '<div class="alert alert-danger">Please fill all fields.</div>';
+            }
+        });
+
+        // Smooth Scrolling
+        document.querySelectorAll('a.nav-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) target.scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+
+        // Room Booking System
+        let selectedRoom = null;
+        const roomCards = document.querySelectorAll('.room-type-card');
+        const totalAmountEl = document.getElementById('totalAmount');
+        const nightsEl = document.getElementById('nights');
+        const checkInInput = document.getElementById('checkIn');
+        const checkOutInput = document.getElementById('checkOut');
+        const proceedBtn = document.getElementById('proceedToPayment');
+        const paymentSection = document.getElementById('paymentSection');
+
+        // Set min dates
+        const today = new Date().toISOString().split('T')[0];
+        checkInInput.min = today;
+        checkOutInput.min = today;
+
+        // Select Room
+        roomCards.forEach(card => {
+            card.addEventListener('click', function() {
+                roomCards.forEach(c => c.classList.remove('selected'));
+                this.classList.add('selected');
+                selectedRoom = {
+                    type: this.getAttribute('data-type'),
+                    price: parseFloat(this.getAttribute('data-price'))
+                };
+                calculateTotal();
+            });
+        });
+
+        // Update total on date change
+        checkInInput.addEventListener('change', calculateTotal);
+        checkOutInput.addEventListener('change', calculateTotal);
+
+        function calculateTotal() {
+            if (!selectedRoom || !checkInInput.value || !checkOutInput.value) {
+                totalAmountEl.textContent = 'ETB 0';
+                nightsEl.textContent = '0';
+                proceedBtn.disabled = true;
+                return;
+            }
+
+            const checkIn = new Date(checkInInput.value);
+            const checkOut = new Date(checkOutInput.value);
+            if (checkOut <= checkIn) {
+                totalAmountEl.textContent = 'Invalid dates';
+                proceedBtn.disabled = true;
+                return;
+            }
+
+            const nights = Math.ceil((checkOut - checkIn) / (1000 * 60 * 60 * 24));
+            const total = selectedRoom.price * nights;
+
+            nightsEl.textContent = nights;
+            totalAmountEl.textContent = `ETB ${total.toLocaleString()}`;
+            proceedBtn.disabled = false;
+        }
+
+        // Proceed to Payment
+        proceedBtn.addEventListener('click', function() {
+            if (!selectedRoom || !checkInInput.value || !checkOutInput.value) return;
+            // Collect form data
+            const formData = {
+                roomType: selectedRoom.type,
+                fullName: document.getElementById('fullName').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                guests: document.getElementById('guests').value,
+                checkIn: checkInInput.value,
+                checkOut: checkOutInput.value,
+                requests: document.getElementById('requests').value,
+                total: totalAmountEl.textContent.replace(/[^0-9]/g, '')
+            };
+            // Store in localStorage for payment callback
+            localStorage.setItem('bookingData', JSON.stringify(formData));
+            paymentSection.style.display = 'block';
+            document.getElementById('bookingMessage').innerHTML = '<div class="alert alert-info">Proceeding to secure payment...</div>';
+        });
+
+        // Payment Methods Selection
+        document.querySelectorAll('.payment-method').forEach(method => {
+            method.addEventListener('click', function() {
+                document.querySelectorAll('.payment-method').forEach(m => m.classList.remove('selected'));
+                this.classList.add('selected');
+                const methodType = this.dataset.method;
+                document.querySelectorAll('#cardPayment, #telebirrPayment, #paypalPayment').forEach(el => el.style.display = 'none');
+                document.getElementById(`${methodType}Payment`).style.display = 'block';
+            });
+        });
+
+        // Stripe Payment
+        cardElement.on('change', function(event) {
+            const displayError = document.getElementById('card-errors');
+            if (event.error) {
+                displayError.textContent = event.error.message;
+            } else {
+                displayError.textContent = '';
+            }
+        });
+
+        document.getElementById('submitPayment').addEventListener('click', async function() {
+            const bookingData = JSON.parse(localStorage.getItem('bookingData'));
+            const {error, paymentMethod} = await stripe.createPaymentMethod({
+                type: 'card',
+                card: cardElement,
+            });
+
+            if (error) {
+                document.getElementById('card-errors').textContent = error.message;
+            } else {
+                // Simulate backend call - in real: send paymentMethod.id to server
+                alert(`Payment successful with ${paymentMethod.brand} ending in ${paymentMethod.card.last4}!`);
+                confirmBooking(bookingData);
+            }
+        });
+
+        // TeleBirr Simulation
+        document.getElementById('telebirrBtn').addEventListener('click', function() {
+            const bookingData = JSON.parse(localStorage.getItem('bookingData'));
+            // Simulate redirect
+            alert('Redirecting to TeleBirr app... (Simulation)');
+            setTimeout(() => {
+                alert('Payment confirmed via TeleBirr!');
+                confirmBooking(bookingData);
+            }, 2000);
+        });
+
+        // PayPal Payment
+        paypal.Buttons({
+            createOrder: function(data, actions) {
+                const bookingData = JSON.parse(localStorage.getItem('bookingData'));
+                return actions.order.create({
+                    purchase_units: [{
+                        amount: {
+                            value: (parseInt(bookingData.total) / 100).toFixed(2), // Convert ETB to USD approx
+                            currency_code: 'USD'
+                        }
+                    }]
+                });
+            },
+            onApprove: function(data, actions) {
+                return actions.order.capture().then(function(details) {
+                    alert(`Payment completed by ${details.payer.name.given_name}!`);
+                    const bookingData = JSON.parse(localStorage.getItem('bookingData'));
+                    confirmBooking(bookingData);
+                });
+            }
+        }).render('#paypalPayment');
+
+        function confirmBooking(bookingData) {
+            document.getElementById('bookingMessage').innerHTML = `
+                <div class="alert alert-success">
+                    <h5>Booking Confirmed!</h5>
+                    <p><strong>${bookingData.roomType} Room</strong> for ${bookingData.guests} guest(s)<br>
+                    From: ${bookingData.checkIn} → To: ${bookingData.checkOut}<br>
+                    <strong>Total Paid: ETB ${bookingData.total}</strong></p>
+                    <small>A confirmation email has been sent to ${bookingData.email}</small>
+                </div>`;
+            document.getElementById('bookingForm').reset();
+            roomCards.forEach(c => c.classList.remove('selected'));
+            selectedRoom = null;
+            paymentSection.style.display = 'none';
+            localStorage.removeItem('bookingData');
+            calculateTotal();
+        }
+        // Food Cart System
+        let cart = [];
+        const cartItemsEl = document.getElementById('cart-items');
+        const cartCountEl = document.getElementById('cart-count');
+        const cartCountHeader = document.getElementById('cart-count-header');
+        const cartTotalEl = document.getElementById('cart-total');
+        const checkoutBtn = document.getElementById('checkout-btn');
+        document.querySelectorAll('.add-to-cart').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const name = this.getAttribute('data-name');
+                const price = parseFloat(this.getAttribute('data-price'));
+                const existing = cart.find(item => item.name === name);
+                if (existing) existing.quantity += 1;
+                else cart.push({ name, price, quantity: 1 });
+                updateCart();
+            });
+        });
+        function updateCart() {
+            cartItemsEl.innerHTML = '';
+            let total = 0, count = 0;
+            cart.forEach((item, index) => {
+                const li = document.createElement('li');
+                li.className = 'list-group-item d-flex justify-content-between align-items-center';
+                li.innerHTML = `
+                    <span>${item.name} <small class="text-muted">x${item.quantity}</small></span>
+                    <span>
+                        <strong>ETB ${(item.price * item.quantity).toFixed(0)}</strong>
+                        <button class="btn btn-sm btn-danger ms-2 remove-item" data-index="${index}">X</button>
+                    </span>
+                `;
+                cartItemsEl.appendChild(li);
+                total += item.price * item.quantity;
+                count += item.quantity;
+            });
+            cartCountEl.textContent = count;
+            cartCountHeader.textContent = count;
+            cartTotalEl.textContent = `ETB ${total.toFixed(0)}`;
+            checkoutBtn.disabled = cart.length === 0;
+
+            document.querySelectorAll('.remove-item').forEach(btn => {
+                btn.onclick = function() {
+                    cart.splice(this.getAttribute('data-index'), 1);
+                    updateCart();
+                };
+            });
+        }
+        checkoutBtn.addEventListener('click', function() {
+            alert(`Food Order Confirmed!\nTotal: ${cartTotalEl.textContent}\nDelivered in 30 mins.`);
+            cart = [];
+            updateCart();
+        });
+    </script>
+</body>
+</html>
